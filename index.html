@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gelato Sul — Sorveteria artesanal em Pelotas</title>
+<meta name="description" content="Cardápio e pedidos online da Gelato Sul, sorveteria artesanal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#">Gelato Sul</a>
+    <nav aria-label="Principal"><a href="#cardapio">Cardápio</a><a href="#visite">Visite</a></nav>
+    <button class="cartbtn" id="openCart" aria-label="Abrir carrinho">Carrinho<span id="count">0</span></button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1>Sorvete feito hoje, para você hoje.</h1>
+      <p>Sorvetes artesanais, picolés de fruta e açaí. Escolha no cardápio e peça pelo site para retirar ou receber em casa.</p>
+      <a class="btn" href="#cardapio">Ver cardápio</a>
+      <a class="btn alt" href="#visite">Como chegar</a>
+    </div>
+    <div class="cone" aria-hidden="true"><i class="s3"></i><i class="s2"></i><i class="s1"></i><b></b></div>
+  </div>
+
+  <section id="cardapio">
+    <div class="wrap">
+      <h2>Cardápio</h2>
+      <div class="tabs" id="tabs" role="group" aria-label="Categorias"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="info" id="visite">
+    <div class="wrap">
+      <h2>Visite a loja</h2>
+      <div class="cols">
+        <div><h3>Endereço</h3><p>Rua Exemplo, 123, Centro<br>Pelotas, RS</p></div>
+        <div><h3>Horários</h3><p>Seg a sex: 13h às 22h<br>Sáb e dom: 12h às 23h</p></div>
+        <div><h3>Contato</h3><p>WhatsApp (53) 90000-0000<br>@gelatosul</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>Site de demonstração · © 2026 Gelato Sul</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Seu pedido" aria-hidden="true">
+  <div class="dh"><h2>Seu pedido</h2><button class="close" id="closeCart" aria-label="Fechar carrinho">×</button></div>
+  <div class="db">
+    <div id="items"></div>
+    <form id="form" onsubmit="return false">
+      <label>Nome<input id="nome" autocomplete="name" required></label>
+      <label>Telefone<input id="tel" type="tel" autocomplete="tel" required></label>
+      <label>Como quer receber?
+        <select id="modo"><option value="retirada">Retirar na loja</option><option value="entrega">Entrega em casa (+ R$ 6,00)</option></select>
+      </label>
+      <label id="endL" hidden>Endereço de entrega<input id="end" autocomplete="street-address"></label>
+      <label>Pagamento
+        <select id="pag"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
+      </label>
+      <label>Observações<textarea id="obs" rows="2" placeholder="Ex.: sem calda, colher extra"></textarea></label>
+    </form>
+  </div>
+  <div class="df">
+    <div class="total"><span>Total</span><span id="total">R$ 0,00</span></div>
+    <button class="btn" id="send" disabled>Enviar pedido pelo WhatsApp</button>
+    <p class="note">O pedido abre no WhatsApp da loja já preenchido. Basta enviar a mensagem.</p>
+  </div>
+</aside>
+
+<script>
+
+
+// ---- Configuração: troque pelos dados da sua sorveteria ----
+const WHATSAPP = "5553900000000"; // DDI + DDD + número, só dígitos
+const ENTREGA = 6;
+const CATS = ["Todos","Cremosos","Frutas","Picolés","Açaí","Milkshakes"];
+const ITEMS = [
+  {id:1,n:"Bola de chocolate belga",d:"Cacau 55% e pedaços de chocolate.",p:7,c:"Cremosos",k:"chocolate"},
+  {id:2,n:"Bola de doce de leite",d:"Com ribbon de doce de leite caseiro.",p:7,c:"Cremosos",k:"doce-leite"},
+  {id:3,n:"Bola de pistache",d:"Pistache torrado, bem cremoso.",p:9,c:"Cremosos",k:"pistache"},
+  {id:4,n:"Bola de morango",d:"Morangos frescos e leite.",p:7,c:"Frutas",k:"morango"},
+  {id:5,n:"Sorbet de limão siciliano",d:"Sem leite, refrescante.",p:7,c:"Frutas",k:"limao"},
+  {id:6,n:"Sorbet de maracujá",d:"Azedinho na medida.",p:7,c:"Frutas",k:"maracuja"},
+  {id:7,n:"Picolé de coco",d:"Leite de coco e coco ralado.",p:6,c:"Picolés",k:"coco"},
+  {id:8,n:"Picolé de goiaba",d:"Polpa de goiaba, sem corante.",p:6,c:"Picolés",k:"goiaba"},
+  {id:9,n:"Açaí 300 ml",d:"Com banana e granola. Adicionais à parte.",p:16,c:"Açaí",k:"acai-claro"},
+  {id:10,n:"Açaí 500 ml",d:"Com banana e granola. Adicionais à parte.",p:22,c:"Açaí",k:"acai-escuro"},
+  {id:11,n:"Milkshake de ovomaltine",d:"400 ml, com chantilly.",p:18,c:"Milkshakes",k:"ovomaltine"},
+  {id:12,n:"Milkshake de morango",d:"400 ml, com chantilly.",p:18,c:"Milkshakes",k:"morango-claro"}
+];
+// -------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const cart = {};
+let cat = "Todos";
+
+function renderTabs(){
+  $("tabs").innerHTML = CATS.map(c=>`<button aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join("");
+}
+function renderGrid(){
+  $("grid").innerHTML = ITEMS.filter(i=>cat==="Todos"||i.c===cat).map(i=>`
+    <article class="item">
+      <div class="dot ${i.k}"></div>
+      <div class="item-info">
+        <h3>${i.n}</h3><p>${i.d}</p>
+        <div class="row"><span class="price">${brl(i.p)}</span><button class="add" data-id="${i.id}" aria-label="Adicionar ${i.n}">Adicionar</button></div>
+      </div>
+    </article>`).join("");
+}
+function subtotal(){return Object.entries(cart).reduce((s,[id,q])=>s+ITEMS.find(i=>i.id==id).p*q,0)}
+function total(){return subtotal()+($("modo").value==="entrega"&&subtotal()>0?ENTREGA:0)}
+function renderCart(){
+  const ids = Object.keys(cart);
+  $("count").textContent = ids.reduce((s,id)=>s+cart[id],0);
+  $("items").innerHTML = ids.length ? ids.map(id=>{
+    const i = ITEMS.find(x=>x.id==id);
+    return `<div class="ci"><div><strong>${i.n}</strong><br>${brl(i.p*cart[id])}</div>
+      <div class="qty"><button data-m="${id}" aria-label="Diminuir">−</button><span>${cart[id]}</span><button data-a="${id}" aria-label="Aumentar">+</button></div></div>`;
+  }).join("") : `<p class="empty">Seu carrinho está vazio. Adicione itens do cardápio.</p>`;
+  $("total").textContent = brl(total());
+  $("send").disabled = !ids.length;
+}
+function toggle(on){
+  $("drawer").classList.toggle("on",on);
+  $("overlay").classList.toggle("on",on);
+  $("drawer").setAttribute("aria-hidden",!on);
+}
+$("tabs").onclick = e => { if(e.target.dataset.c){cat=e.target.dataset.c;renderTabs();renderGrid();} };
+$("grid").onclick = e => { const id=e.target.dataset.id; if(id){cart[id]=(cart[id]||0)+1;renderCart();} };
+$("items").onclick = e => {
+  const a=e.target.dataset.a, m=e.target.dataset.m;
+  if(a) cart[a]++;
+  if(m && --cart[m]<=0) delete cart[m];
+  renderCart();
+};
+$("openCart").onclick = () => toggle(true);
+$("closeCart").onclick = $("overlay").onclick = () => toggle(false);
+document.addEventListener("keydown", e => { if(e.key==="Escape") toggle(false); });
+$("modo").onchange = () => { $("endL").hidden = $("modo").value!=="entrega"; renderCart(); };
+$("send").onclick = () => {
+  if(!$("form").reportValidity()) return;
+  const entrega = $("modo").value==="entrega";
+  if(entrega && !$("end").value.trim()){ $("end").focus(); alert("Informe o endereço de entrega."); return; }
+  const linhas = Object.entries(cart).map(([id,q])=>`${q}x ${ITEMS.find(i=>i.id==id).n} (${brl(ITEMS.find(i=>i.id==id).p*q)})`);
+  const msg = [
+    "Olá! Quero fazer um pedido:","",...linhas,"",
+    entrega?`Entrega: ${$("end").value} (+ ${brl(ENTREGA)})`:"Retirada na loja",
+    `Pagamento: ${$("pag").value}`,
+    $("obs").value?`Obs.: ${$("obs").value}`:"",
+    `Total: ${brl(total())}`,"",
+    `Nome: ${$("nome").value}`,`Telefone: ${$("tel").value}`
+  ].filter((l,i,a)=>l!==""||a[i-1]!=="").join("\n");
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
+};
+renderTabs(); renderGrid(); renderCart();
+
+
+</script>
+</body>
+</html>
